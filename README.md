@@ -76,7 +76,7 @@ An interactive dashboard that helps a retail marketing team see which channels a
 
 ```
 ├── data/            # marketing_data_sample.csv
-├── dashboard/       # .pbix / .twbx file or index.html
+├── dashboard/       # index.html
 ├── images/          # dashboard screenshots
 └── README.md
 ```
