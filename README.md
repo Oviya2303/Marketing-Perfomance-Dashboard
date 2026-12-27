@@ -90,4 +90,4 @@ An interactive dashboard that helps a retail marketing team see which channels a
 
 Oviya T
 Data Analyst
-[LinkedIn](PASTE-LINK) | [Email](mailto:your-email)
+linkedin.com/in/oviya-t | oviyat001@gmail.com
