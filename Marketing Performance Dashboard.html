@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Retail Marketing Performance Dashboard</title>
+<meta name="claude:search" content="Interactive marketing performance dashboard for a home and furniture retailer in the UAE, built on simulated data for 2024 and 2025. Filter by year, channel and campaign to see attributed revenue, orders, average order value, new customers, click-through rate and conversion rate. Includes revenue share by channel, conversion rate by channel, new customer share, a channel scorecard and a campaign leaderboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F3F5F9;--cd:#fff;--bd:#E1E6EF;--tx:#1B2433;--mu:#566074;--ac:#2563EB;--ne:#C2540A;--po:#1B7F4B;--tl:#2A9D8F;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1420;--cd:#171E2E;--bd:#26304A;--tx:#E6EAF2;--mu:#A3AEC2;--ac:#6EA0FF;--ne:#F29A5C;--po:#4CC38A;--tl:#4FC3B5}}
+:root[data-theme="dark"]{--bg:#0F1420;--cd:#171E2E;--bd:#26304A;--tx:#E6EAF2;--mu:#A3AEC2;--ac:#6EA0FF;--ne:#F29A5C;--po:#4CC38A;--tl:#4FC3B5}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{margin:0;font-size:22px}
+.sub{margin:3px 0 0;color:var(--mu);font-size:13px}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.fl label{display:flex;flex-direction:column;font-size:11px;color:var(--mu);gap:3px}
+select,button{font:inherit;font-size:13px;min-height:40px;border:1px solid var(--bd);border-radius:8px;background:var(--cd);color:var(--tx);padding:0 10px}
+button{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+.g{display:grid;gap:12px}
+.k6{grid-template-columns:repeat(6,1fr)}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;min-width:0}
+.card h2{margin:0 0 8px;font-size:14px}
+.kl{font-size:12px;color:var(--mu)}
+.kv{font-size:24px;font-weight:700;margin:3px 0 1px}
+.kd{font-size:12px;color:var(--mu)}
+.cv{position:relative;height:270px}
+.r1{grid-template-columns:2fr 1fr}
+.r2{grid-template-columns:repeat(3,1fr)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mu);font-weight:600;font-size:12px}
+ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+.ft{font-size:12px;color:var(--mu)}
+@media(max-width:1000px){.k6{grid-template-columns:repeat(3,1fr)}.r1,.r2{grid-template-columns:1fr}}
+@media(max-width:520px){.k6{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>Home Retail Marketing Performance Dashboard</h1><p class="sub">Jan 2024 – Dec 2025 · UAE · Simulated data · Amounts in AED</p></div>
+<div class="fl">
+<label>Year<select id="fy"><option value="all">All</option><option>2024</option><option>2025</option></select></label>
+<label>Channel<select id="fc"></select></label>
+<label>Campaign<select id="fp"></select></label>
+<button id="rs" type="button">Reset</button>
+</div>
+</header>
+<section class="g k6" id="kp"></section>
+<section class="g r2">
+<div class="card"><h2>Revenue share by channel</h2><div class="cv"><canvas id="c1" role="img" aria-label="Revenue share by channel"></canvas></div></div>
+<div class="card"><h2>Conversion rate by channel (orange = below average)</h2><div class="cv"><canvas id="c2" role="img" aria-label="Conversion rate by channel"></canvas></div></div>
+<div class="card"><h2>New customer share of orders</h2><div class="cv"><canvas id="c3" role="img" aria-label="New customer share of orders by channel"></canvas></div></div>
+</section>
+<section class="card"><h2>Key insights for current filters</h2><ul id="ins"></ul></section>
+<section class="card"><h2>Channel scorecard</h2><div class="tw" id="t1"></div></section>
+<section class="card"><h2>Campaign leaderboard</h2><div class="tw" id="t2"></div></section>
+<p class="ft">Simulated data created for portfolio practice, not real company data. Figures are calculated from the dataset, aggregated by month. CTR = clicks ÷ impressions; CVR = orders ÷ clicks; AOV = revenue ÷ orders; new customer share = new customers ÷ orders.</p>
+</main>
+<script>
+const D={"CH":["Google Search","Meta (FB/IG)","TikTok","Influencers","Display","Email","WhatsApp/SMS"],"CP":["Always On","Ramadan Sale","Eid Offers","Summer Sale","Back to Home","New Collection","White Friday","Shopping Festival"],"rows":[[0,4,7,2980303,7547,101,35287,59],[0,5,7,1485850,29532,623,226880,94],[0,0,7,456025,21060,819,350902,443],[0,3,7,839474,5929,212,85093,141],[0,1,7,2375823,26342,490,188428,298],[0,2,7,2419536,21654,233,74212,160],[0,6,7,353350,17888,563,188343,67],[1,4,0,2150174,5455,60,21606,31],[1,5,0,1196220,24130,472,168559,72],[1,0,0,314194,14117,466,200448,259],[1,3,0,571276,4013,123,49160,76],[1,1,0,1707926,18566,300,116284,176],[1,2,0,1672191,15051,134,42585,94],[1,6,0,291153,14895,439,149918,55],[2,4,0,761326,1831,21,7350,12],[2,4,1,2141160,5330,71,25429,44],[2,5,0,402952,7910,163,59780,25],[2,5,1,1011979,20958,466,168828,70],[2,0,0,116182,5359,166,70689,93],[2,0,1,319147,14605,555,232415,307],[2,3,0,198068,1374,43,17653,30],[2,3,1,588410,4204,157,64744,104],[2,1,0,577272,6361,104,39031,64],[2,1,1,1733051,18684,363,136691,220],[2,2,0,579119,5235,51,15482,35],[2,2,1,1607384,14715,157,51497,113],[2,6,0,103251,5162,155,56221,21],[2,6,1,242468,12599,388,133089,48],[3,4,0,946876,2348,25,8964,13],[3,4,2,712996,1772,22,8088,14],[3,4,1,869308,2308,31,10947,19],[3,5,0,574356,11458,225,83435,35],[3,5,2,336990,6759,143,52148,22],[3,5,1,410527,8262,182,66447,26],[3,0,0,141808,6314,199,83817,110],[3,0,2,114577,5301,195,82888,102],[3,0,1,129927,5708,200,83857,111],[3,3,0,271576,1925,59,23409,38],[3,3,2,205893,1457,51,20849,32],[3,3,1,255949,1835,68,26241,44],[3,1,0,775917,8234,131,50543,80],[3,1,2,602674,6539,117,44473,72],[3,1,1,749750,8119,157,61151,93],[3,2,0,736889,6766,63,19984,43],[3,2,2,598961,5301,57,17900,39],[3,2,1,723192,6236,67,21871,49],[3,6,0,138736,7205,202,69244,23],[3,6,2,88699,4386,142,46853,17],[3,6,1,104956,5251,170,56885,21],[4,4,0,2226725,5508,64,20823,34],[4,5,0,1287926,26005,517,189694,77],[4,0,0,350309,16121,513,220137,274],[4,3,0,627883,4395,131,55201,90],[4,1,0,1858773,20725,336,127476,204],[4,2,0,1819678,16379,147,46967,101],[4,6,0,321531,16210,485,161706,56],[5,4,0,963698,2502,27,9719,15],[5,4,3,1433856,3534,43,15320,27],[5,5,0,566869,11189,239,88182,36],[5,5,3,692323,13791,289,104428,44],[5,0,0,153471,7117,234,101238,124],[5,0,3,229087,10293,378,155365,207],[5,3,0,281591,2002,63,25200,41],[5,3,3,409920,2950,104,40020,67],[5,1,0,882442,10112,164,63630,100],[5,1,3,1204918,13560,258,98072,159],[5,2,0,913574,8114,74,24771,52],[5,2,3,1142044,10085,102,31668,71],[5,6,0,144522,7469,231,78174,27],[5,6,3,178905,9056,270,90197,35],[6,4,3,2806639,6928,84,29798,52],[6,5,3,1366412,27679,586,209809,86],[6,0,3,448072,19878,735,312543,400],[6,3,3,762721,5456,191,74692,122],[6,1,3,2180636,23941,429,166474,256],[6,2,3,2314838,20603,208,66281,146],[6,6,3,347745,17525,560,194511,68],[7,4,3,2744158,6806,85,30692,51],[7,5,3,1445485,28103,557,205797,83],[7,0,3,443103,19790,738,309164,410],[7,3,3,775368,5355,185,73436,119],[7,1,3,2358688,26771,477,182210,291],[7,2,3,2359592,20758,211,67535,148],[7,6,3,319324,16115,496,171014,62],[8,4,4,2486608,6076,73,26478,46],[8,5,4,1309073,26137,545,206052,84],[8,0,4,397481,17836,624,265359,338],[8,3,4,665812,4652,149,60138,92],[8,1,4,2014953,22315,393,147901,233],[8,2,4,2041872,18172,180,57142,130],[8,6,4,324989,16292,507,171632,63],[9,4,0,775382,1900,21,7171,12],[9,4,5,1807701,4435,53,18189,32],[9,5,0,454641,9004,186,70675,28],[9,5,5,927648,18584,389,143440,56],[9,0,0,118676,5294,169,70718,94],[9,0,5,264708,12056,428,181729,237],[9,3,0,225689,1516,44,18570,29],[9,3,5,479173,3333,112,46275,69],[9,1,0,650305,7153,111,43504,65],[9,1,5,1421009,15525,264,99521,161],[9,2,0,675851,5727,55,17335,37],[9,2,5,1431390,12806,127,40518,89],[9,6,0,108708,5603,158,52341,19],[9,6,5,212953,10604,343,117024,44],[10,4,0,1342397,3407,40,13110,21],[10,4,6,1394699,3529,53,19983,32],[10,5,0,769535,15794,314,114386,49],[10,5,6,584102,11438,259,93504,40],[10,0,0,214902,10035,305,134131,168],[10,0,6,205118,9313,440,184016,240],[10,3,0,380605,2562,80,32061,51],[10,3,6,389205,2713,113,44671,70],[10,1,0,1209922,13225,205,76784,125],[10,1,6,1120054,12455,275,107556,168],[10,2,0,1075807,9269,84,27332,58],[10,2,6,1087815,9700,124,39587,87],[10,6,0,192751,9622,291,101336,36],[10,6,6,140640,6870,235,82646,27],[11,4,0,858937,2159,24,7821,12],[11,4,7,1649583,4035,54,18509,29],[11,4,6,260602,607,9,3435,5],[11,5,0,490017,9834,204,75561,31],[11,5,7,775919,15400,324,119255,46],[11,5,6,105317,2199,50,17680,8],[11,0,0,135362,6212,196,81440,111],[11,0,7,252940,11344,411,171856,228],[11,0,6,44240,2132,102,42872,55],[11,3,0,244444,1703,56,22404,38],[11,3,7,454680,3202,115,44822,74],[11,3,6,62903,498,19,7599,12],[11,1,0,713417,7878,125,49205,74],[11,1,7,1381687,15021,297,113845,183],[11,1,6,185446,2154,45,15549,27],[11,2,0,721292,6426,59,18838,39],[11,2,7,1414638,12514,139,43740,98],[11,2,6,180685,1891,25,7960,18],[11,6,0,123220,6071,179,62728,21],[11,6,7,178360,8847,281,96894,34],[11,6,6,25327,1283,43,13688,5],[12,4,7,2467520,6245,77,26136,45],[12,5,7,1482653,29529,646,234635,98],[12,0,7,485870,21906,870,365026,477],[12,3,7,932149,6515,253,103364,168],[12,1,7,2597510,29018,568,217193,340],[12,2,7,3972804,36616,457,146374,323],[12,6,7,416649,21278,709,238042,87],[13,4,0,1738654,4428,44,15723,28],[13,5,0,1221806,24767,519,185856,77],[13,0,0,330298,14647,512,214840,277],[13,3,0,646542,4478,139,55500,84],[13,1,0,1738204,18773,310,115793,185],[13,2,0,2607549,23238,249,81322,177],[13,6,0,337691,16866,553,187499,65],[14,4,2,143424,349,4,1347,2],[14,4,1,2456292,6159,72,25277,42],[14,5,2,109129,2201,46,16463,6],[14,5,1,1426737,27986,622,224367,91],[14,0,2,33029,1367,59,24815,32],[14,0,1,482081,21607,875,365714,472],[14,3,2,69240,460,16,6971,11],[14,3,1,968284,6753,262,103854,172],[14,1,2,179103,2155,41,15503,26],[14,1,1,2619444,28125,580,222536,345],[14,2,2,221357,2343,23,6751,17],[14,2,1,3899936,36111,458,147651,324],[14,6,2,29186,1445,51,16214,6],[14,6,1,414394,20259,700,242723,84],[15,4,0,1464342,3768,33,13137,24],[15,4,2,483357,1255,14,4983,8],[15,5,0,1025736,20568,442,151687,65],[15,5,2,283582,5445,124,44659,19],[15,0,0,297756,13642,463,188582,253],[15,0,2,91676,4284,148,58800,79],[15,3,0,541616,3745,116,44413,75],[15,3,2,164672,1159,42,17231,28],[15,1,0,1435614,16360,276,102782,166],[15,1,2,485408,5462,100,35845,62],[15,2,0,2260640,20415,216,69828,155],[15,2,2,716711,6308,75,24547,53],[15,6,0,296380,15010,501,172808,59],[15,6,2,75307,3796,129,42642,16],[16,4,0,1876118,4589,44,15974,31],[16,5,0,1387507,28023,589,214336,90],[16,0,0,366176,16517,544,226102,299],[16,3,0,697753,4904,159,64095,108],[16,1,0,1920917,21116,357,136416,217],[16,2,0,2751048,24521,257,81562,181],[16,6,0,362918,18227,612,208824,74],[17,4,0,817924,2037,21,7223,14],[17,4,3,1163099,3068,33,12151,18],[17,5,0,618101,12116,251,90376,37],[17,5,3,760391,15191,342,121582,51],[17,0,0,181364,8186,279,116298,154],[17,0,3,243816,10967,396,171490,217],[17,3,0,328312,2336,73,30032,47],[17,3,3,475688,3373,119,46484,76],[17,1,0,862926,9284,158,59830,98],[17,1,3,1224833,13728,250,92260,150],[17,2,0,1323124,12164,131,43374,91],[17,2,3,1950211,17972,227,73708,150],[17,6,0,172385,8695,284,99285,32],[17,6,3,210588,10583,370,126263,46],[18,4,3,2299669,5692,62,21782,36],[18,5,3,1441183,28891,627,225682,99],[18,0,3,472308,21119,781,328010,431],[18,3,3,873202,6178,217,86869,140],[18,1,3,2380519,26128,489,186015,294],[18,2,3,3609175,32491,391,127651,276],[18,6,3,401371,20061,702,236740,83],[19,4,3,2320177,5834,64,22979,36],[19,5,3,1487213,30235,665,241796,100],[19,0,3,472132,21577,800,338940,444],[19,3,3,882736,6358,229,90912,147],[19,1,3,2412547,26948,491,188793,295],[19,2,3,3749027,34417,420,134925,293],[19,6,3,407056,20389,684,225415,83],[20,4,4,2090768,5218,58,19913,32],[20,5,4,1362888,27470,607,220148,91],[20,0,4,412341,18934,685,292425,380],[20,3,4,822529,5812,190,75298,120],[20,1,4,2113680,23653,408,157198,249],[20,2,4,3126730,28229,329,103327,229],[20,6,4,367218,18804,617,216893,73],[21,4,0,666104,1699,16,5873,11],[21,4,5,1499077,3655,41,15049,22],[21,5,0,503695,10055,210,75773,32],[21,5,5,949146,18943,422,150102,65],[21,0,0,132844,6032,205,87074,116],[21,0,5,286212,12626,462,192797,254],[21,3,0,254166,1794,57,22950,37],[21,3,5,575817,3912,141,56844,90],[21,1,0,711299,7901,127,49272,77],[21,1,5,1597676,17778,337,130901,202],[21,2,0,1011103,9381,101,32111,70],[21,2,5,2418472,22573,261,86023,189],[21,6,0,133003,6431,208,71422,25],[21,6,5,238425,11838,398,139510,48],[22,4,0,1129202,2823,32,10354,19],[22,4,6,1091562,2814,41,13873,23],[22,5,0,797682,16188,324,114431,48],[22,5,6,593838,11429,259,94225,37],[22,0,0,230386,10297,354,155732,198],[22,0,6,227063,9869,503,206534,272],[22,3,0,419269,2947,93,36879,62],[22,3,6,461674,3232,153,59081,98],[22,1,0,1171883,13256,209,81741,127],[22,1,6,1109415,12344,299,115557,177],[22,2,0,1646575,14403,150,47389,106],[22,2,6,1638326,15140,230,69686,160],[22,6,0,229561,11853,376,128034,44],[22,6,6,168471,8483,311,107249,37],[23,4,0,735603,1773,16,6158,12],[23,4,7,1272207,3062,36,11660,19],[23,4,6,202595,535,8,2482,4],[23,5,0,528256,10618,229,84365,33],[23,5,7,803404,16829,379,135230,57],[23,5,6,124739,2527,54,19277,8],[23,0,0,147514,6713,217,92223,118],[23,0,7,268751,12348,474,201449,261],[23,0,6,42972,1817,93,41119,53],[23,3,0,271987,1873,61,23869,40],[23,3,7,514478,3481,134,52962,89],[23,3,6,77945,484,19,7969,12],[23,1,0,785941,8769,143,53488,83],[23,1,7,1424719,15869,312,122765,188],[23,1,6,226673,2226,53,22980,33],[23,2,0,1103928,9764,106,32361,75],[23,2,7,2058808,19009,247,78533,175],[23,2,6,322257,2847,40,11258,30],[23,6,0,140245,6950,214,73614,25],[23,6,7,226415,11492,419,141308,51],[23,6,6,31373,1484,56,21204,7]]};
+const $=i=>document.getElementById(i),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ch={},f={y:'all',c:'all',p:'all'};
+const PAL=['#2563EB','#E8833A','#2A9D8F','#9B5DE5','#F2C14E','#D1495B','#7A869A'];
+const yr=r=>2024+(r[0]/12|0),fm=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(2)+'M':Math.abs(n)>=1e3?(n/1e3).toFixed(0)+'K':n.toFixed(0);
+const pc=n=>(n>=0?'+':'')+n.toFixed(1)+'%';
+const opt=(id,v)=>{$(id).innerHTML='<option value="all">All</option>'+v.map((x,i)=>`<option value="${i}">${x}</option>`).join('')};
+opt('fc',D.CH);opt('fp',D.CP);
+const sel=sy=>D.rows.filter(r=>(sy||f.y==='all'||yr(r)==f.y)&&(f.c==='all'||r[1]==f.c)&&(f.p==='all'||r[2]==f.p));
+const Z=()=>({i:0,k:0,o:0,v:0,n:0}),A=(x,r)=>{x.i+=r[3];x.k+=r[4];x.o+=r[5];x.v+=r[6];x.n+=r[7]};
+const T=a=>{const t=Z();a.forEach(r=>A(t,r));return t};
+const G=(a,k,n)=>{const t=Array.from({length:n},Z);a.forEach(r=>A(t[r[k]],r));return t};
+const aov=t=>t.o?t.v/t.o:0,cvr=t=>t.k?t.o/t.k*100:0,ctr=t=>t.i?t.k/t.i*100:0,nsh=t=>t.o?t.n/t.o*100:0;
+const KP=[['Attributed Revenue',t=>t.v,v=>'AED '+fm(v)],['Orders',t=>t.o,v=>Math.round(v).toLocaleString()],['Avg Order Value',aov,v=>'AED '+v.toFixed(0)],['New Customers',t=>t.n,v=>Math.round(v).toLocaleString()],['Click-Through Rate',ctr,v=>v.toFixed(2)+'%'],['Conversion Rate',cvr,v=>v.toFixed(2)+'%']];
+function mk(id,cfg){ch[id]&&ch[id].destroy();cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,animation:false},cfg.options);ch[id]=new Chart($(id),cfg)}
+const tk=()=>({ticks:{color:css('--mu')},grid:{color:css('--bd')}});
+const hb=(id,labels,data,colors)=>mk(id,{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors,borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:tk(),y:tk()}}});
+function render(){
+const a=sel(),b=sel(true),t=T(a),Y=f.y==='all'?2025:+f.y;
+const cur=T(b.filter(r=>yr(r)==Y)),prv=T(b.filter(r=>yr(r)==Y-1));
+$('kp').innerHTML=KP.map(k=>{let d='&nbsp;',col='--mu';if(Y>2024&&k[1](prv)){const x=k[1](cur)/k[1](prv)-1;d=pc(x*100)+' '+Y+' vs '+(Y-1);col=x>=0?'--po':'--ne'}return `<div class="card"><div class="kl">${k[0]}</div><div class="kv">${t.o?k[2](k[1](t)):'–'}</div><div class="kd" style="color:var(${col})">${d}</div></div>`}).join('');
+const gc=G(a,1,D.CH.length),ci=D.CH.map((_,i)=>i).filter(i=>gc[i].o>0);
+mk('c1',{type:'doughnut',data:{labels:D.CH,datasets:[{data:gc.map(x=>Math.round(x.v)),backgroundColor:PAL,borderColor:css('--cd')}]},options:{plugins:{legend:{position:'right',labels:{color:css('--mu'),boxWidth:12}}}}});
+const bc=[...ci].sort((x,y)=>cvr(gc[y])-cvr(gc[x])),av=cvr(t);
+hb('c2',bc.map(i=>D.CH[i]),bc.map(i=>+cvr(gc[i]).toFixed(2)),bc.map(i=>cvr(gc[i])<av?css('--ne'):css('--ac')));
+const bn=[...ci].sort((x,y)=>nsh(gc[y])-nsh(gc[x]));
+hb('c3',bn.map(i=>D.CH[i]),bn.map(i=>+nsh(gc[i]).toFixed(1)),bn.map(()=>css('--tl')));
+const br=[...ci].sort((x,y)=>gc[y].v-gc[x].v);
+$('t1').innerHTML='<table><tr><th>Channel</th><th>Revenue</th><th>Orders</th><th>AOV</th><th>CTR</th><th>CVR</th><th>New cust. %</th></tr>'+br.map(i=>{const x=gc[i];return `<tr><td>${D.CH[i]}</td><td>${fm(x.v)}</td><td>${x.o.toLocaleString()}</td><td>${aov(x).toFixed(0)}</td><td>${ctr(x).toFixed(2)}%</td><td>${cvr(x).toFixed(2)}%</td><td>${nsh(x).toFixed(1)}%</td></tr>`}).join('')+'</table>';
+const gp=G(a,2,D.CP.length),po=D.CP.map((_,i)=>i).filter(i=>gp[i].o>0).sort((x,y)=>gp[y].v-gp[x].v);
+$('t2').innerHTML='<table><tr><th>Campaign</th><th>Revenue</th><th>Orders</th><th>AOV</th><th>CVR</th><th>New customers</th></tr>'+po.map(i=>{const x=gp[i];return `<tr><td>${D.CP[i]}</td><td>${fm(x.v)}</td><td>${x.o.toLocaleString()}</td><td>${aov(x).toFixed(0)}</td><td>${cvr(x).toFixed(2)}%</td><td>${x.n.toLocaleString()}</td></tr>`}).join('')+'</table>';
+const L=[];
+if(br.length){const top=br[0];L.push(`Top channel by revenue: <b>${D.CH[top]}</b> (${(gc[top].v/t.v*100).toFixed(0)}% of revenue).`);
+L.push(`Highest conversion rate: <b>${D.CH[bc[0]]}</b> at ${cvr(gc[bc[0]]).toFixed(2)}%.`);
+if(bc.length>1)L.push(`Lowest conversion rate: <b>${D.CH[bc[bc.length-1]]}</b> at ${cvr(gc[bc[bc.length-1]]).toFixed(2)}%.`);
+L.push(`Best at winning new customers: <b>${D.CH[bn[0]]}</b> (${nsh(gc[bn[0]]).toFixed(0)}% of its orders).`);
+L.push(`Top campaign by revenue: <b>${D.CP[po[0]]}</b> (AED ${fm(gp[po[0]].v)}).`);
+if(Y>2024&&prv.v)L.push(`Revenue ${pc((cur.v/prv.v-1)*100)} and orders ${pc((cur.o/prv.o-1)*100)} in ${Y} vs ${Y-1}.`)}
+$('ins').innerHTML=L.length?L.map(x=>`<li>${x}</li>`).join(''):'<li>No data for this combination of filters.</li>';
+}
+[['fy','y'],['fc','c'],['fp','p']].forEach(([i,k])=>$(i).onchange=e=>{f[k]=e.target.value;render()});
+$('rs').onclick=()=>{Object.assign(f,{y:'all',c:'all',p:'all'});['fy','fc','fp'].forEach(i=>$(i).value='all');render()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
